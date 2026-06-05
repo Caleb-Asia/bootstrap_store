@@ -1,0 +1,35 @@
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+button {
+    background-color: #2196F3;
+    color: white;
+    padding: 12px 24px;
+    cursor: pointer;
+    text-align: center;
+}
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+tr:nth-child(odd) {
+    background-color: #9a8e8e;
+}
+tr:hover {
+    background-color: #ddd;
+}
+div {
+    width: 800px;
+    text-align: center;
+
+}
+label {
+    margin-bottom: 8px;
+    display: block;
+}
+
+div:hover {
+    padding: 30px;
+}

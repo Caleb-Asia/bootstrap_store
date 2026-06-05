@@ -1,0 +1,11 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "Live Preview",
+			"workspacePath": "c:\\Users\\Trainee\\OneDrive\\Desktop\\C Drive\\foundation module\\HTML\\Javascript",
+			"problemMatcher": [],
+			"label": "Live Preview: Run Server"
+		}
+	]
+}
