@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModernTech HR System</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =====================================================
+       DESIGN TOKENS
+       Palette: Deep navy primary, slate sidebar, electric teal accent,
+                warm white surface, soft grey backgrounds
+    ===================================================== */
+    :root {
+      --navy:        #0F1C2E;
+      --navy-mid:    #1A2D44;
+      --teal:        #00BFA5;
+      --teal-dim:    #00897B;
+      --slate:       #1E3148;
+      --surface:     #F7F9FC;
+      --surface-alt: #EEF2F7;
+      --border:      #D9E2EE;
+      --text-main:   #1A2540;
+      --text-muted:  #6B7FA3;
+      --white:       #FFFFFF;
+      --danger:      #E53935;
+      --warning:     #F9A825;
+      --success:     #2E7D32;
+      --radius:      10px;
+      --sidebar-w:   240px;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body:    'Inter', sans-serif;
+    }
+
+    /* =====================================================
+       BASE
+    ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* =====================================================
+       AUTH SCREEN
+    ===================================================== */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--slate) 60%, var(--navy-mid) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-screen::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,191,165,0.15) 0%, transparent 70%);
+      top: -150px; right: -150px;
+    }
+    .auth-screen::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,191,165,0.1) 0%, transparent 70%);
+      bottom: -100px; left: -100px;
+    }
+    .auth-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+      position: relative; z-index: 1;
+    }
+    .auth-logo {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .auth-logo span { color: var(--teal); }
+    .auth-tagline { color: var(--text-muted); font-size: 13px; margin-bottom: 32px; }
+    .auth-label { font-weight: 600; font-size: 12px; letter-spacing: 0.05em; color: var(--text-muted); text-transform: uppercase; }
+    .auth-input {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    .auth-input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,191,165,0.15); }
+    .btn-auth {
+      background: var(--teal);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 15px;
+      width: 100%;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-auth:hover { background: var(--teal-dim); }
+    .btn-auth:active { transform: scale(0.98); }
+    .auth-hint {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 20px;
+    }
+    .auth-error { color: var(--danger); font-size: 13px; margin-top: 6px; }
+
+    /* =====================================================
+       APP SHELL
+    ===================================================== */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* =====================================================
+       SIDEBAR
+    ===================================================== */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s;
+    }
+    .sidebar-brand {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .sidebar-brand-name span { color: var(--teal); }
+    .sidebar-brand-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+    .sidebar-nav { flex: 1; padding: 14px 10px; overflow-y: auto; }
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      padding: 12px 12px 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      color: rgba(255,255,255,0.65);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 2px;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: var(--white); }
+    .nav-item.active { background: rgba(0,191,165,0.18); color: var(--teal); }
+    .nav-item i { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar-footer {
+      padding: 14px 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .sidebar-user-avatar {
+      width: 32px; height: 32px;
+      background: var(--teal);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--white);
+      flex-shrink: 0;
+    }
+    .sidebar-user-name { font-size: 13px; font-weight: 600; color: var(--white); }
+    .sidebar-user-role { font-size: 11px; color: rgba(255,255,255,0.4); }
+    .btn-logout {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      background: none; border: none; width: 100%;
+      margin-top: 4px;
+    }
+    .btn-logout:hover { background: rgba(229,57,53,0.15); color: #EF9A9A; }
+
+    /* =====================================================
+       MAIN CONTENT
+    ===================================================== */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .topbar-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-badge {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .btn-hamburger {
+      display: none;
+      background: none; border: none;
+      font-size: 20px; color: var(--text-main);
+      cursor: pointer;
+    }
+    .page-body { padding: 28px; flex: 1; }
+
+    /* =====================================================
+       CARDS & SURFACES
+    ===================================================== */
+    .card-mt {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .card-mt-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .card-mt-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .card-mt-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* =====================================================
+       STAT CARDS
+    ===================================================== */
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: box-shadow 0.2s;
+    }
+    .stat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .stat-icon.teal  { background: rgba(0,191,165,0.12); color: var(--teal); }
+    .stat-icon.blue  { background: rgba(25,118,210,0.12); color: #1976D2; }
+    .stat-icon.amber { background: rgba(249,168,37,0.12); color: var(--warning); }
+    .stat-icon.red   { background: rgba(229,57,53,0.12);  color: var(--danger); }
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .stat-delta { font-size: 11px; margin-top: 6px; font-weight: 600; }
+    .stat-delta.up   { color: var(--success); }
+    .stat-delta.down { color: var(--danger); }
+
+    /* =====================================================
+       TABLE
+    ===================================================== */
+    .table-mt { width: 100%; border-collapse: collapse; }
+    .table-mt th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-mt td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--surface-alt);
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    .table-mt tbody tr:hover { background: var(--surface); }
+    .table-mt tbody tr:last-child td { border-bottom: none; }
+
+    /* =====================================================
+       BADGES
+    ===================================================== */
+    .badge-mt {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-active   { background: rgba(46,125,50,0.1);   color: var(--success); }
+    .badge-inactive { background: rgba(107,127,163,0.1); color: var(--text-muted); }
+    .badge-pending  { background: rgba(249,168,37,0.12); color: #E65100; }
+    .badge-approved { background: rgba(46,125,50,0.1);   color: var(--success); }
+    .badge-denied   { background: rgba(229,57,53,0.1);   color: var(--danger); }
+    .badge-dept { background: rgba(25,118,210,0.1); color: #1565C0; }
+
+    /* =====================================================
+       BUTTONS
+    ===================================================== */
+    .btn-teal {
+      background: var(--teal);
+      color: var(--white);
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.2s;
+      font-family: var(--font-body);
+    }
+    .btn-teal:hover { background: var(--teal-dim); }
+    .btn-outline {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--text-main);
+      transition: border-color 0.2s, background 0.2s;
+      font-family: var(--font-body);
+    }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-danger {
+      background: var(--danger);
+      color: var(--white); border: none;
+      border-radius: 7px; padding: 7px 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-body);
+    }
+    .btn-icon {
+      background: none; border: none;
+      color: var(--text-muted); font-size: 15px;
+      cursor: pointer; padding: 4px 6px; border-radius: 5px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .btn-icon:hover { color: var(--teal); background: var(--surface-alt); }
+    .btn-icon.danger:hover { color: var(--danger); background: rgba(229,57,53,0.08); }
+
+    /* =====================================================
+       FORMS
+    ===================================================== */
+    .form-label-mt {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .form-control-mt {
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      width: 100%;
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control-mt:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,191,165,0.12);
+    }
+    .form-control-mt.error { border-color: var(--danger); }
+    .form-error { font-size: 12px; color: var(--danger); margin-top: 4px; }
+    .form-group { margin-bottom: 16px; }
+
+    /* =====================================================
+       AVATAR
+    ===================================================== */
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--white);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================
+       MODAL
+    ===================================================== */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15,28,46,0.55);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; padding: 20px;
+      backdrop-filter: blur(3px);
+    }
+    .modal-box {
+      background: var(--white);
+      border-radius: 14px;
+      width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.25);
+    }
+    .modal-box.wide { max-width: 760px; }
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+    .modal-body { padding: 24px; }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 10px;
+    }
+    .btn-close-mt { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-muted); }
+
+    /* =====================================================
+       SEARCH & FILTERS
+    ===================================================== */
+    .search-bar {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap { position: relative; flex: 1; min-width: 200px; }
+    .search-input-wrap i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+    .search-input {
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 12px 8px 32px;
+      font-size: 13.5px; font-family: var(--font-body);
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { outline: none; border-color: var(--teal); }
+    .select-filter {
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 13px; font-family: var(--font-body);
+      color: var(--text-main);
+      background: var(--white);
+      cursor: pointer;
+    }
+
+    /* =====================================================
+       PAYSLIP
+    ===================================================== */
+    .payslip {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .payslip-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .payslip-company { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+    .payslip-company span { color: var(--teal); }
+    .payslip-period { font-size: 12px; opacity: 0.6; margin-top: 4px; }
+    .payslip-label { font-size: 11px; opacity: 0.55; }
+    .payslip-value { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .payslip-body { padding: 24px; }
+    .payslip-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--surface-alt); }
+    .payslip-row:last-child { border-bottom: none; }
+    .payslip-total {
+      display: flex; justify-content: space-between;
+      padding: 14px 0 0;
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 700;
+    }
+    .payslip-section-title { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin: 16px 0 8px; }
+
+    /* =====================================================
+       ATTENDANCE GRID (signature element)
+       Each month shown as a mini heatmap
+    ===================================================== */
+    .attendance-heatmap { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+    .day-cell {
+      width: 26px; height: 26px;
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 600; cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .day-cell:hover { transform: scale(1.15); }
+    .day-present  { background: rgba(0,191,165,0.2); color: var(--teal-dim); }
+    .day-absent   { background: rgba(229,57,53,0.12); color: var(--danger); }
+    .day-leave    { background: rgba(249,168,37,0.15); color: #E65100; }
+    .day-weekend  { background: var(--surface-alt); color: var(--border); }
+    .day-future   { background: var(--surface-alt); color: transparent; }
+
+    /* =====================================================
+       CHART CONTAINERS
+    ===================================================== */
+    .chart-wrap { position: relative; height: 240px; }
+
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+    .empty-state i { font-size: 40px; opacity: 0.3; margin-bottom: 12px; display: block; }
+    .empty-state p { font-size: 14px; }
+
+    /* =====================================================
+       TOAST
+    ===================================================== */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 500; display: flex; flex-direction: column; gap: 8px; }
+    .toast-item {
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      animation: slideIn 0.3s ease;
+    }
+    .toast-item.success i { color: var(--teal); }
+    .toast-item.error   i { color: #EF9A9A; }
+    .toast-item.warning i { color: #FFE082; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+    @media (max-width: 991px) {
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+      .btn-hamburger { display: block; }
+      .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 99; display: none; }
+      .sidebar-overlay.show { display: block; }
+    }
+    @media (max-width: 576px) {
+      .stat-grid { grid-template-columns: 1fr; }
+      .page-body { padding: 16px; }
+      .topbar { padding: 12px 16px; }
+      .modal-box { margin: 10px; }
+    }
+
+    /* =====================================================
+       MISC UTILITIES
+    ===================================================== */
+    .text-teal  { color: var(--teal); }
+    .text-muted-mt { color: var(--text-muted); }
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+    .font-display { font-family: var(--font-display); }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .info-row { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
+    .info-item label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); display: block; margin-bottom: 2px; }
+    .info-item span { font-size: 13.5px; font-weight: 500; }
+    [v-cloak] { display: none; }
+  </style>
+</head>
+<body>
+<div id="app" v-cloak>
+
+  <!-- =====================================================
+       AUTH SCREEN
+  ===================================================== -->
+  <div class="auth-screen" v-if="!authenticated">
+    <div class="auth-card">
+      <div class="auth-logo">ModernTech <span>HR</span></div>
+      <div class="auth-tagline">Human Resources Management System</div>
+
+      <div class="form-group">
+        <label class="auth-label">Username</label>
+        <input class="auth-input" type="text" v-model="auth.username" @keyup.enter="login" placeholder="Enter username" />
+      </div>
+      <div class="form-group">
+        <label class="auth-label">Password</label>
+        <input class="auth-input" type="password" v-model="auth.password" @keyup.enter="login" placeholder="Enter password" />
+      </div>
+      <div class="auth-error" v-if="auth.error">{{ auth.error }}</div>
+      <button class="btn-auth" style="margin-top:20px" @click="login">
+        <span v-if="!auth.loading">Sign In</span>
+        <span v-else>Signing in…</span>
+      </button>
+      <div class="auth-hint">
+        <strong>Demo credentials</strong><br>
+        Username: <code>admin</code> &nbsp;|&nbsp; Password: <code>hr2024</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       APP SHELL
+  ===================================================== -->
+  <div class="app-shell" v-if="authenticated">
+
+    <!-- Sidebar overlay (mobile) -->
+    <div class="sidebar-overlay" :class="{show: sidebarOpen}" @click="sidebarOpen=false"></div>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" :class="{open: sidebarOpen}">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-name">ModernTech <span>HR</span></div>
+        <div class="sidebar-brand-sub">Management System v1.0</div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" :class="{active: page==='dashboard'}" @click="nav('dashboard')">
+          <i class="bi bi-grid-1x2-fill"></i> Dashboard
+        </a>
+        <div class="nav-section-label">People</div>
+        <a class="nav-item" :class="{active: page==='employees'}" @click="nav('employees')">
+          <i class="bi bi-people-fill"></i> Employees
+        </a>
+        <a class="nav-item" :class="{active: page==='departments'}" @click="nav('departments')">
+          <i class="bi bi-diagram-3-fill"></i> Departments
+        </a>
+        <div class="nav-section-label">Workforce</div>
+        <a class="nav-item" :class="{active: page==='attendance'}" @click="nav('attendance')">
+          <i class="bi bi-calendar-check-fill"></i> Attendance
+        </a>
+        <a class="nav-item" :class="{active: page==='leave'}" @click="nav('leave')">
+          <i class="bi bi-calendar-x-fill"></i> Leave Requests
+        </a>
+        <div class="nav-section-label">Finance</div>
+        <a class="nav-item" :class="{active: page==='payroll'}" @click="nav('payroll')">
+          <i class="bi bi-cash-stack"></i> Payroll
+        </a>
+        <div class="nav-section-label">Performance</div>
+        <a class="nav-item" :class="{active: page==='reviews'}" @click="nav('reviews')">
+          <i class="bi bi-star-fill"></i> Performance Reviews
+        </a>
+        <a class="nav-item" :class="{active: page==='reports'}" @click="nav('reports')">
+          <i class="bi bi-bar-chart-fill"></i> Reports
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar">AD</div>
+          <div>
+            <div class="sidebar-user-name">Admin User</div>
+            <div class="sidebar-user-role">HR Administrator</div>
+          </div>
+        </div>
+        <button class="btn-logout" @click="logout">
+          <i class="bi bi-box-arrow-right"></i> Sign Out
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <!-- Topbar -->
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:14px">
+          <button class="btn-hamburger" @click="sidebarOpen=!sidebarOpen"><i class="bi bi-list"></i></button>
+          <div>
+            <div class="topbar-title">{{ pageTitle }}</div>
+            <div class="topbar-subtitle">{{ pageSubtitle }}</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-badge"><i class="bi bi-calendar3"></i> {{ currentDate }}</div>
+          <div class="topbar-badge text-teal"><i class="bi bi-people"></i> {{ employees.length }} Staff</div>
+        </div>
+      </div>
+
+      <!-- PAGE BODY -->
+      <div class="page-body">
+
+        <!-- ===============================================
+             DASHBOARD
+        =============================================== -->
+        <div v-if="page==='dashboard'">
+          <!-- Stat Cards -->
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-icon teal"><i class="bi bi-people-fill"></i></div>
+              <div>
+                <div class="stat-value">{{ employees.length }}</div>
+                <div class="stat-label">Total Employees</div>
+                <div class="stat-delta up"><i class="bi bi-arrow-up-short"></i> +3 this month</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon blue"><i class="bi bi-calendar-check"></i></div>
+              <div>
+                <div class="stat-value">{{ presentToday }}</div>
+                <div class="stat-label">Present Today</div>
+                <div class="stat-delta up"><i class="bi bi-arrow-up-short"></i> 94% attendance</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon amber"><i class="bi bi-calendar-x"></i></div>
+              <div>
+                <div class="stat-value">{{ pendingLeave }}</div>
+                <div class="stat-label">Pending Leave</div>
+                <div class="stat-delta down"><i class="bi bi-clock"></i> Needs review</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon red"><i class="bi bi-cash-stack"></i></div>
+              <div>
+                <div class="stat-value">{{ formatCurrencyShort(totalPayroll) }}</div>
+                <div class="stat-label">Monthly Payroll</div>
+                <div class="stat-delta up"><i class="bi bi-arrow-up-short"></i> +2.1% YoY</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts row -->
+          <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+              <div class="card-mt" style="height:100%">
+                <div class="card-mt-header">
+                  <div>
+                    <div class="card-mt-title">Monthly Headcount</div>
+                    <div class="card-mt-subtitle">Employee count over the past 12 months</div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="headcountChart"></canvas></div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="card-mt" style="height:100%">
+                <div class="card-mt-header">
+                  <div>
+                    <div class="card-mt-title">Department Breakdown</div>
+                    <div class="card-mt-subtitle">Employees per department</div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="deptChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity & Upcoming -->
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="card-mt">
+                <div class="card-mt-header">
+                  <div class="card-mt-title">Recent Leave Requests</div>
+                  <button class="btn-outline" style="font-size:12px" @click="nav('leave')">View all</button>
+                </div>
+                <table class="table-mt">
+                  <thead><tr><th>Employee</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr v-for="req in leaveRequests.slice(0,5)" :key="req.id">
+                      <td>
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <div class="avatar" :style="{background: avatarColor(req.employeeId)}">{{ initials(empName(req.employeeId)) }}</div>
+                          <span class="fw-600">{{ empName(req.employeeId) }}</span>
+                        </div>
+                      </td>
+                      <td>{{ req.type }}</td>
+                      <td>{{ req.startDate }}</td>
+                      <td><span class="badge-mt" :class="'badge-'+req.status.toLowerCase()">{{ req.status }}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card-mt">
+                <div class="card-mt-header">
+                  <div class="card-mt-title">Upcoming Birthdays & Anniversaries</div>
+                </div>
+                <div v-for="e in upcomingEvents" :key="e.id" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--surface-alt)">
+                  <div class="avatar" :style="{background: avatarColor(e.id)}">{{ initials(e.name) }}</div>
+                  <div style="flex:1">
+                    <div class="fw-600" style="font-size:13.5px">{{ e.name }}</div>
+                    <div style="font-size:12px;color:var(--text-muted)">{{ e.event }}</div>
+                  </div>
+                  <div style="font-size:12px;color:var(--teal);font-weight:600">{{ e.date }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================
+             EMPLOYEES
+        =============================================== -->
+        <div v-if="page==='employees'">
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <i class="bi bi-search"></i>
+              <input class="search-input" v-model="empSearch" placeholder="Search by name, email, or ID…" />
+            </div>
+            <select class="select-filter" v-model="empDeptFilter">
+              <option value="">All Departments</option>
+              <option v-for="d in departments" :key="d.name" :value="d.name">{{ d.name }}</option>
+            </select>
+            <select class="select-filter" v-model="empStatusFilter">
+              <option value="">All Status</option>
+              <option>Active</option>
+              <option>Inactive</option>
+            </select>
+            <button class="btn-teal" @click="openEmpModal()"><i class="bi bi-plus-lg"></i> Add Employee</button>
+          </div>
+
+          <div class="card-mt" style="padding:0;overflow:hidden">
+            <table class="table-mt">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>ID</th>
+                  <th>Department</th>
+                  <th>Position</th>
+                  <th>Start Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="emp in filteredEmployees" :key="emp.id">
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <div class="avatar" :style="{background: avatarColor(emp.id)}">{{ initials(emp.name) }}</div>
+                      <div>
+                        <div class="fw-600">{{ emp.name }}</div>
+                        <div style="font-size:12px;color:var(--text-muted)">{{ emp.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="font-family:monospace;font-size:12px;color:var(--text-muted)">#{{ emp.id }}</td>
+                  <td><span class="badge-mt badge-dept">{{ emp.department }}</span></td>
+                  <td>{{ emp.position }}</td>
+                  <td>{{ emp.startDate }}</td>
+                  <td><span class="badge-mt" :class="emp.status==='Active'?'badge-active':'badge-inactive'">{{ emp.status }}</span></td>
+                  <td>
+                    <button class="btn-icon" @click="viewEmployee(emp)" title="View"><i class="bi bi-eye"></i></button>
+                    <button class="btn-icon" @click="openEmpModal(emp)" title="Edit"><i class="bi bi-pencil"></i></button>
+                    <button class="btn-icon danger" @click="confirmDelete(emp)" title="Delete"><i class="bi bi-trash3"></i></button>
+                  </td>
+                </tr>
+                <tr v-if="filteredEmployees.length===0">
+                  <td colspan="7"><div class="empty-state"><i class="bi bi-search"></i><p>No employees match your search.</p></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===============================================
+             DEPARTMENTS
+        =============================================== -->
+        <div v-if="page==='departments'">
+          <div class="row g-4">
+            <div class="col-md-6 col-xl-4" v-for="dept in departmentStats" :key="dept.name">
+              <div class="card-mt">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+                  <div class="stat-icon teal" style="width:40px;height:40px;font-size:18px"><i :class="dept.icon"></i></div>
+                  <div>
+                    <div class="card-mt-title">{{ dept.name }}</div>
+                    <div class="card-mt-subtitle">{{ dept.head }}</div>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <div class="info-item"><label>Headcount</label><span class="fw-700 text-teal font-display" style="font-size:20px">{{ dept.count }}</span></div>
+                  <div class="info-item"><label>Avg Salary</label><span>{{ formatCurrency(dept.avgSalary) }}</span></div>
+                </div>
+                <div style="margin-top:10px">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px">Head-count distribution</div>
+                  <div style="background:var(--surface-alt);border-radius:4px;height:6px;overflow:hidden">
+                    <div style="background:var(--teal);height:100%;border-radius:4px;transition:width 0.5s" :style="{width: (dept.count/employees.length*100)+'%'}"></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:4px">{{ (dept.count/employees.length*100).toFixed(1) }}% of workforce</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================
+             ATTENDANCE
+        =============================================== -->
+        <div v-if="page==='attendance'">
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <i class="bi bi-search"></i>
+              <input class="search-input" v-model="attSearch" placeholder="Search employee…" />
+            </div>
+            <select class="select-filter" v-model="attMonth">
+              <option v-for="m in months" :key="m.val" :value="m.val">{{ m.label }}</option>
+            </select>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-sm-3"><div class="stat-card"><div class="stat-icon teal"><i class="bi bi-check-circle-fill"></i></div><div><div class="stat-value">{{ attStats.present }}</div><div class="stat-label">Present Days</div></div></div></div>
+            <div class="col-sm-3"><div class="stat-card"><div class="stat-icon red"><i class="bi bi-x-circle-fill"></i></div><div><div class="stat-value">{{ attStats.absent }}</div><div class="stat-label">Absent Days</div></div></div></div>
+            <div class="col-sm-3"><div class="stat-card"><div class="stat-icon amber"><i class="bi bi-sun-fill"></i></div><div><div class="stat-value">{{ attStats.leave }}</div><div class="stat-label">On Leave</div></div></div></div>
+            <div class="col-sm-3"><div class="stat-card"><div class="stat-icon blue"><i class="bi bi-percent"></i></div><div><div class="stat-value">{{ attStats.rate }}%</div><div class="stat-label">Attendance Rate</div></div></div></div>
+          </div>
+
+          <div class="card-mt" v-for="emp in filteredAttendance" :key="emp.id" style="margin-bottom:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="avatar" :style="{background: avatarColor(emp.id)}">{{ initials(emp.name) }}</div>
+                <div>
+                  <div class="fw-600">{{ emp.name }}</div>
+                  <div style="font-size:12px;color:var(--text-muted)">{{ emp.department }}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:14px;font-size:12px">
+                <span style="color:var(--teal)"><i class="bi bi-check-circle-fill"></i> {{ emp.attendanceSummary.present }} Present</span>
+                <span style="color:var(--danger)"><i class="bi bi-x-circle-fill"></i> {{ emp.attendanceSummary.absent }} Absent</span>
+                <span style="color:#E65100"><i class="bi bi-sun-fill"></i> {{ emp.attendanceSummary.leave }} Leave</span>
+              </div>
+            </div>
+            <div class="attendance-heatmap">
+              <div v-for="(day, idx) in emp.attendanceDays" :key="idx"
+                   class="day-cell"
+                   :class="day.type"
+                   :title="day.label">
+                {{ day.weekend ? '' : (idx+1) }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================
+             LEAVE REQUESTS
+        =============================================== -->
+        <div v-if="page==='leave'">
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <i class="bi bi-search"></i>
+              <input class="search-input" v-model="leaveSearch" placeholder="Search employee or type…" />
+            </div>
+            <select class="select-filter" v-model="leaveStatusFilter">
+              <option value="">All Status</option>
+              <option>Pending</option>
+              <option>Approved</option>
+              <option>Denied</option>
+            </select>
+            <button class="btn-teal" @click="openLeaveModal()"><i class="bi bi-plus-lg"></i> New Request</button>
+          </div>
+
+          <div class="card-mt" style="padding:0;overflow:hidden">
+            <table class="table-mt">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Type</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Days</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="req in filteredLeave" :key="req.id">
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div class="avatar" :style="{background: avatarColor(req.employeeId)}">{{ initials(empName(req.employeeId)) }}</div>
+                      <span class="fw-600">{{ empName(req.employeeId) }}</span>
+                    </div>
+                  </td>
+                  <td>{{ req.type }}</td>
+                  <td>{{ req.startDate }}</td>
+                  <td>{{ req.endDate }}</td>
+                  <td>{{ req.days }}</td>
+                  <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ req.reason }}</td>
+                  <td><span class="badge-mt" :class="'badge-'+req.status.toLowerCase()">{{ req.status }}</span></td>
+                  <td>
+                    <button v-if="req.status==='Pending'" class="btn-icon" title="Approve" style="color:var(--teal)" @click="updateLeave(req,'Approved')"><i class="bi bi-check-lg"></i></button>
+                    <button v-if="req.status==='Pending'" class="btn-icon danger" title="Deny" @click="updateLeave(req,'Denied')"><i class="bi bi-x-lg"></i></button>
+                    <button class="btn-icon danger" title="Delete" @click="deleteLeave(req)"><i class="bi bi-trash3"></i></button>
+                  </td>
+                </tr>
+                <tr v-if="filteredLeave.length===0">
+                  <td colspan="8"><div class="empty-state"><i class="bi bi-calendar-x"></i><p>No leave requests found.</p></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===============================================
+             PAYROLL
+        =============================================== -->
+        <div v-if="page==='payroll'">
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <i class="bi bi-search"></i>
+              <input class="search-input" v-model="paySearch" placeholder="Search employee…" />
+            </div>
+            <select class="select-filter" v-model="payMonth">
+              <option v-for="m in months" :key="m.val" :value="m.val">{{ m.label }}</option>
+            </select>
+            <select class="select-filter" v-model="payDeptFilter">
+              <option value="">All Departments</option>
+              <option v-for="d in departments" :key="d.name" :value="d.name">{{ d.name }}</option>
+            </select>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4"><div class="stat-card"><div class="stat-icon teal"><i class="bi bi-cash-stack"></i></div><div><div class="stat-value">{{ formatCurrencyShort(totalPayroll) }}</div><div class="stat-label">Gross Payroll</div></div></div></div>
+            <div class="col-sm-4"><div class="stat-card"><div class="stat-icon red"><i class="bi bi-dash-circle"></i></div><div><div class="stat-value">{{ formatCurrencyShort(totalDeductions) }}</div><div class="stat-label">Total Deductions</div></div></div></div>
+            <div class="col-sm-4"><div class="stat-card"><div class="stat-icon blue"><i class="bi bi-wallet2"></i></div><div><div class="stat-value">{{ formatCurrencyShort(totalNetPay) }}</div><div class="stat-label">Net Pay</div></div></div></div>
+          </div>
+
+          <div class="card-mt" style="padding:0;overflow:hidden">
+            <table class="table-mt">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Basic Salary</th>
+                  <th>Allowances</th>
+                  <th>Gross Pay</th>
+                  <th>Tax</th>
+                  <th>UIF</th>
+                  <th>Net Pay</th>
+                  <th>Payslip</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="emp in filteredPayroll" :key="emp.id">
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div class="avatar" :style="{background: avatarColor(emp.id)}">{{ initials(emp.name) }}</div>
+                      <span class="fw-600">{{ emp.name }}</span>
+                    </div>
+                  </td>
+                  <td>{{ emp.department }}</td>
+                  <td>{{ formatCurrency(emp.salary) }}</td>
+                  <td>{{ formatCurrency(emp.allowances) }}</td>
+                  <td class="fw-600">{{ formatCurrency(emp.salary + emp.allowances) }}</td>
+                  <td style="color:var(--danger)">-{{ formatCurrency(emp.tax) }}</td>
+                  <td style="color:var(--danger)">-{{ formatCurrency(emp.uif) }}</td>
+                  <td class="fw-700 text-teal">{{ formatCurrency(emp.netPay) }}</td>
+                  <td>
+                    <button class="btn-outline" style="font-size:12px" @click="openPayslip(emp)">
+                      <i class="bi bi-file-earmark-text"></i> View
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===============================================
+             PERFORMANCE REVIEWS
+        =============================================== -->
+        <div v-if="page==='reviews'">
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <i class="bi bi-search"></i>
+              <input class="search-input" v-model="revSearch" placeholder="Search reviews…" />
+            </div>
+            <select class="select-filter" v-model="revDeptFilter">
+              <option value="">All Departments</option>
+              <option v-for="d in departments" :key="d.name" :value="d.name">{{ d.name }}</option>
+            </select>
+            <button class="btn-teal" @click="openReviewModal()"><i class="bi bi-plus-lg"></i> Add Review</button>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-6" v-for="rev in filteredReviews" :key="rev.id">
+              <div class="card-mt">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div class="avatar" :style="{background: avatarColor(rev.employeeId)}">{{ initials(empName(rev.employeeId)) }}</div>
+                    <div>
+                      <div class="fw-600">{{ empName(rev.employeeId) }}</div>
+                      <div style="font-size:12px;color:var(--text-muted)">{{ empDept(rev.employeeId) }} · {{ rev.period }}</div>
+                    </div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="fw-700 font-display" style="font-size:22px;color:var(--teal)">{{ rev.overall }}<span style="font-size:14px;color:var(--text-muted)">/5</span></div>
+                    <div>
+                      <i v-for="s in 5" :key="s" class="bi" :class="s<=Math.round(rev.overall)?'bi-star-fill':'bi-star'" style="color:#F9A825;font-size:12px"></i>
+                    </div>
+                  </div>
+                </div>
+                <div class="row g-2 mb-12">
+                  <div class="col-6" v-for="(val, key) in rev.scores" :key="key">
+                    <div style="font-size:11px;color:var(--text-muted);text-transform:capitalize;margin-bottom:3px">{{ key }}</div>
+                    <div style="background:var(--surface-alt);border-radius:4px;height:5px;overflow:hidden">
+                      <div style="background:var(--teal);height:100%;border-radius:4px;transition:width 0.5s" :style="{width: (val/5*100)+'%'}"></div>
+                    </div>
+                    <div style="font-size:11px;font-weight:600;margin-top:2px">{{ val }}/5</div>
+                  </div>
+                </div>
+                <hr class="divider" style="margin:14px 0">
+                <div style="font-size:13px;color:var(--text-muted)">{{ rev.comments }}</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:10px">Reviewed by: <strong>{{ rev.reviewer }}</strong></div>
+              </div>
+            </div>
+            <div class="col-12" v-if="filteredReviews.length===0">
+              <div class="empty-state"><i class="bi bi-star"></i><p>No performance reviews found.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================
+             REPORTS
+        =============================================== -->
+        <div v-if="page==='reports'">
+          <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+              <div class="card-mt">
+                <div class="card-mt-header">
+                  <div><div class="card-mt-title">Monthly Attendance Rate</div><div class="card-mt-subtitle">Attendance % per month (2024)</div></div>
+                </div>
+                <div class="chart-wrap"><canvas id="attendanceChart"></canvas></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card-mt">
+                <div class="card-mt-header">
+                  <div><div class="card-mt-title">Payroll Expenditure</div><div class="card-mt-subtitle">Total monthly payroll (ZAR, 2024)</div></div>
+                </div>
+                <div class="chart-wrap"><canvas id="payrollChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="card-mt">
+                <div class="card-mt-header">
+                  <div><div class="card-mt-title">Leave by Type</div><div class="card-mt-subtitle">Distribution of leave requests</div></div>
+                </div>
+                <div class="chart-wrap"><canvas id="leaveTypeChart"></canvas></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card-mt">
+                <div class="card-mt-header">
+                  <div><div class="card-mt-title">Avg Performance Score</div><div class="card-mt-subtitle">By department</div></div>
+                </div>
+                <div class="chart-wrap"><canvas id="perfChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /page-body -->
+    </div><!-- /main-content -->
+  </div><!-- /app-shell -->
+
+  <!-- =====================================================
+       MODALS
+  ===================================================== -->
+
+  <!-- Employee Modal -->
+  <div class="modal-overlay" v-if="modal.emp" @click.self="modal.emp=false">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">{{ empForm.id ? 'Edit Employee' : 'Add New Employee' }}</div>
+        <button class="btn-close-mt" @click="modal.emp=false"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label-mt">Full Name *</label>
+              <input class="form-control-mt" :class="{error: formErrors.name}" v-model="empForm.name" placeholder="e.g. Sarah Johnson" />
+              <div class="form-error" v-if="formErrors.name">{{ formErrors.name }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label-mt">Email Address *</label>
+              <input class="form-control-mt" :class="{error: formErrors.email}" v-model="empForm.email" placeholder="e.g. sarah@moderntech.co.za" />
+              <div class="form-error" v-if="formErrors.email">{{ formErrors.email }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label-mt">Phone Number *</label>
+              <input class="form-control-mt" :class="{error: formErrors.phone}" v-model="empForm.phone" placeholder="e.g. 083 123 4567" />
+              <div class="form-error" v-if="formErrors.phone">{{ formErrors.phone }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label-mt">Department *</label>
+              <select class="form-control-mt" :class="{error: formErrors.department}" v-model="empForm.department">
+                <option value="">Select department</option>
+                <option v-for="d in departments" :key="d.name" :value="d.name">{{ d.name }}</option>
+              </select>
+              <div class="form-error" v-if="formErrors.department">{{ formErrors.department }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label-mt">Position / Job Title *</label>
+              <input class="form-control-mt" :class="{error: formErrors.position}" v-model="empForm.position" placeholder="e.g. Senior Developer" />
+              <div class="form-error" v-if="formErrors.position">{{ formErrors.position }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label-mt">Start Date *</label>
+              <input class="form-control-mt" :class="{error: formErrors.startDate}" type="date" v-model="empForm.startDate" />
+              <div class="form-error" v-if="formErrors.startDate">{{ formErrors.startDate }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label-mt">Basic Salary (ZAR) *</label>
+              <input class="form-control-mt" :class="{error: formErrors.salary}" type="number" v-model="empForm.salary" placeholder="e.g. 35000" />
+              <div class="form-error" v-if="formErrors.salary">{{ formErrors.salary }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label-mt">Status</label>
+              <select class="form-control-mt" v-model="empForm.status">
+                <option>Active</option>
+                <option>Inactive</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" @click="modal.emp=false">Cancel</button>
+        <button class="btn-teal" @click="saveEmployee">{{ empForm.id ? 'Save Changes' : 'Add Employee' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee View Modal -->
+  <div class="modal-overlay" v-if="modal.viewEmp && selectedEmp" @click.self="modal.viewEmp=false">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar" style="width:44px;height:44px;font-size:17px" :style="{background: avatarColor(selectedEmp.id)}">{{ initials(selectedEmp.name) }}</div>
+          <div>
+            <div class="modal-title">{{ selectedEmp.name }}</div>
+            <div style="font-size:12px;color:var(--text-muted)">{{ selectedEmp.position }} · {{ selectedEmp.department }}</div>
+          </div>
+        </div>
+        <button class="btn-close-mt" @click="modal.viewEmp=false"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="info-row" style="flex-direction:column;gap:12px">
+              <div class="info-item"><label>Employee ID</label><span style="font-family:monospace">#{{ selectedEmp.id }}</span></div>
+              <div class="info-item"><label>Email</label><span>{{ selectedEmp.email }}</span></div>
+              <div class="info-item"><label>Phone</label><span>{{ selectedEmp.phone }}</span></div>
+              <div class="info-item"><label>Start Date</label><span>{{ selectedEmp.startDate }}</span></div>
+              <div class="info-item"><label>Status</label><span class="badge-mt" :class="selectedEmp.status==='Active'?'badge-active':'badge-inactive'">{{ selectedEmp.status }}</span></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="info-row" style="flex-direction:column;gap:12px">
+              <div class="info-item"><label>Basic Salary</label><span class="fw-700 text-teal font-display" style="font-size:18px">{{ formatCurrency(selectedEmp.salary) }}</span></div>
+              <div class="info-item"><label>Allowances</label><span>{{ formatCurrency(selectedEmp.allowances) }}</span></div>
+              <div class="info-item"><label>Net Pay (est.)</label><span>{{ formatCurrency(selectedEmp.netPay) }}</span></div>
+              <div class="info-item"><label>Leave Balance</label><span>{{ selectedEmp.leaveBalance }} days remaining</span></div>
+            </div>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="card-mt-title" style="margin-bottom:10px">Employment History</div>
+        <div v-for="h in selectedEmp.history" :key="h.date" style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--surface-alt)">
+          <div style="font-size:12px;color:var(--text-muted);min-width:80px">{{ h.date }}</div>
+          <div style="font-size:13px">{{ h.event }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leave Modal -->
+  <div class="modal-overlay" v-if="modal.leave" @click.self="modal.leave=false">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">New Leave Request</div>
+        <button class="btn-close-mt" @click="modal.leave=false"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label-mt">Employee *</label>
+          <select class="form-control-mt" :class="{error: leaveErrors.employeeId}" v-model="leaveForm.employeeId">
+            <option value="">Select employee</option>
+            <option v-for="e in activeEmployees" :key="e.id" :value="e.id">{{ e.name }}</option>
+          </select>
+          <div class="form-error" v-if="leaveErrors.employeeId">{{ leaveErrors.employeeId }}</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label-mt">Leave Type *</label>
+          <select class="form-control-mt" :class="{error: leaveErrors.type}" v-model="leaveForm.type">
+            <option value="">Select type</option>
+            <option>Annual Leave</option>
+            <option>Sick Leave</option>
+            <option>Family Responsibility</option>
+            <option>Study Leave</option>
+            <option>Unpaid Leave</option>
+          </select>
+          <div class="form-error" v-if="leaveErrors.type">{{ leaveErrors.type }}</div>
+        </div>
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="form-group">
+              <label class="form-label-mt">From *</label>
+              <input class="form-control-mt" :class="{error: leaveErrors.startDate}" type="date" v-model="leaveForm.startDate" />
+              <div class="form-error" v-if="leaveErrors.startDate">{{ leaveErrors.startDate }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="form-group">
+              <label class="form-label-mt">To *</label>
+              <input class="form-control-mt" :class="{error: leaveErrors.endDate}" type="date" v-model="leaveForm.endDate" />
+              <div class="form-error" v-if="leaveErrors.endDate">{{ leaveErrors.endDate }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label-mt">Reason</label>
+          <textarea class="form-control-mt" v-model="leaveForm.reason" rows="3" placeholder="Brief description…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" @click="modal.leave=false">Cancel</button>
+        <button class="btn-teal" @click="saveLeave">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal-overlay" v-if="modal.review" @click.self="modal.review=false">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Add Performance Review</div>
+        <button class="btn-close-mt" @click="modal.review=false"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label-mt">Employee *</label>
+          <select class="form-control-mt" :class="{error: reviewErrors.employeeId}" v-model="reviewForm.employeeId">
+            <option value="">Select employee</option>
+            <option v-for="e in activeEmployees" :key="e.id" :value="e.id">{{ e.name }}</option>
+          </select>
+          <div class="form-error" v-if="reviewErrors.employeeId">{{ reviewErrors.employeeId }}</div>
+        </div>
+        <div class="row g-3 mb-1">
+          <div class="col-6">
+            <div class="form-group">
+              <label class="form-label-mt">Review Period *</label>
+              <input class="form-control-mt" :class="{error: reviewErrors.period}" v-model="reviewForm.period" placeholder="e.g. Q2 2024" />
+              <div class="form-error" v-if="reviewErrors.period">{{ reviewErrors.period }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="form-group">
+              <label class="form-label-mt">Reviewer *</label>
+              <input class="form-control-mt" :class="{error: reviewErrors.reviewer}" v-model="reviewForm.reviewer" placeholder="Reviewer name" />
+              <div class="form-error" v-if="reviewErrors.reviewer">{{ reviewErrors.reviewer }}</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:10px">Scores (1–5)</div>
+        <div class="row g-3">
+          <div class="col-6" v-for="key in ['performance','teamwork','communication','initiative']" :key="key">
+            <div class="form-group">
+              <label class="form-label-mt" style="text-transform:capitalize">{{ key }}</label>
+              <input class="form-control-mt" type="number" min="1" max="5" v-model.number="reviewForm.scores[key]" />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label-mt">Comments</label>
+          <textarea class="form-control-mt" v-model="reviewForm.comments" rows="3" placeholder="Overall review comments…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" @click="modal.review=false">Cancel</button>
+        <button class="btn-teal" @click="saveReview">Save Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payslip Modal -->
+  <div class="modal-overlay" v-if="modal.payslip && payslipEmp" @click.self="modal.payslip=false">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div class="modal-title">Digital Payslip</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-outline" @click="printPayslip"><i class="bi bi-printer"></i> Print</button>
+          <button class="btn-close-mt" @click="modal.payslip=false"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+      <div class="modal-body" id="payslip-print">
+        <div class="payslip">
+          <div class="payslip-header">
+            <div>
+              <div class="payslip-company">ModernTech <span>Solutions</span></div>
+              <div class="payslip-period">Pay Period: {{ currentPayMonth }}</div>
+              <div class="payslip-period" style="margin-top:2px">12 Innovation Drive, Cape Town, 8001</div>
+            </div>
+            <div style="text-align:right">
+              <div class="payslip-label">Employee ID</div>
+              <div class="payslip-value">#{{ payslipEmp.id }}</div>
+              <div class="payslip-label" style="margin-top:8px">Net Pay</div>
+              <div class="payslip-value" style="font-size:20px;color:var(--teal)">{{ formatCurrency(payslipEmp.netPay) }}</div>
+            </div>
+          </div>
+          <div class="payslip-body">
+            <div class="row g-4">
+              <div class="col-md-6">
+                <div class="payslip-section-title">Employee Details</div>
+                <div class="payslip-row"><span>Name</span><span class="fw-600">{{ payslipEmp.name }}</span></div>
+                <div class="payslip-row"><span>Position</span><span>{{ payslipEmp.position }}</span></div>
+                <div class="payslip-row"><span>Department</span><span>{{ payslipEmp.department }}</span></div>
+                <div class="payslip-row"><span>Start Date</span><span>{{ payslipEmp.startDate }}</span></div>
+              </div>
+              <div class="col-md-6">
+                <div class="payslip-section-title">Earnings</div>
+                <div class="payslip-row"><span>Basic Salary</span><span>{{ formatCurrency(payslipEmp.salary) }}</span></div>
+                <div class="payslip-row"><span>Housing Allowance</span><span>{{ formatCurrency(payslipEmp.allowances * 0.5) }}</span></div>
+                <div class="payslip-row"><span>Transport Allowance</span><span>{{ formatCurrency(payslipEmp.allowances * 0.3) }}</span></div>
+                <div class="payslip-row"><span>Medical Allowance</span><span>{{ formatCurrency(payslipEmp.allowances * 0.2) }}</span></div>
+                <div class="payslip-total"><span>Gross Pay</span><span class="text-teal">{{ formatCurrency(payslipEmp.salary + payslipEmp.allowances) }}</span></div>
+              </div>
+            </div>
+            <hr class="divider">
+            <div class="row g-4">
+              <div class="col-md-6">
+                <div class="payslip-section-title">Deductions</div>
+                <div class="payslip-row"><span>Income Tax (PAYE)</span><span style="color:var(--danger)">-{{ formatCurrency(payslipEmp.tax) }}</span></div>
+                <div class="payslip-row"><span>UIF Contribution (1%)</span><span style="color:var(--danger)">-{{ formatCurrency(payslipEmp.uif) }}</span></div>
+                <div class="payslip-row"><span>Pension Fund (5%)</span><span style="color:var(--danger)">-{{ formatCurrency(payslipEmp.pension) }}</span></div>
+                <div class="payslip-total"><span>Total Deductions</span><span style="color:var(--danger)">-{{ formatCurrency(payslipEmp.tax + payslipEmp.uif + payslipEmp.pension) }}</span></div>
+              </div>
+              <div class="col-md-6" style="display:flex;align-items:center;justify-content:center">
+                <div style="text-align:center;background:var(--surface);border-radius:10px;padding:24px 32px">
+                  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px">Net Pay</div>
+                  <div class="font-display fw-700 text-teal" style="font-size:32px">{{ formatCurrency(payslipEmp.netPay) }}</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Paid via EFT</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-overlay" v-if="modal.delete && deleteTarget" @click.self="modal.delete=false">
+    <div class="modal-box" style="max-width:400px">
+      <div class="modal-header">
+        <div class="modal-title" style="color:var(--danger)"><i class="bi bi-exclamation-triangle"></i> Remove Employee</div>
+        <button class="btn-close-mt" @click="modal.delete=false"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to remove <strong>{{ deleteTarget.name }}</strong> from the system? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" @click="modal.delete=false">Cancel</button>
+        <button class="btn-danger" @click="deleteEmployee"><i class="bi bi-trash3"></i> Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container">
+    <div class="toast-item" :class="t.type" v-for="t in toasts" :key="t.id">
+      <i class="bi" :class="t.type==='success'?'bi-check-circle-fill':t.type==='error'?'bi-x-circle-fill':'bi-info-circle-fill'"></i>
+      {{ t.message }}
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- Vue 3 CDN -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
